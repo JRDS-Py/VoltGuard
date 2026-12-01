@@ -1,0 +1,282 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Engineering the Future</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#080D12;--g:#00FF88;--g2:#00A86B;--w:#fff;--m:#AAB5BD;--p:#101A20;color-scheme:dark;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+html,body{height:100%;margin:0;background:var(--bg);color:var(--w);font-family:Inter,sans-serif;overflow:hidden}
+canvas{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none}
+.mono{font-family:'JetBrains Mono',Consolas,monospace}
+.hd,h1,h2{font-family:Bahnschrift,'Arial Narrow',Inter,sans-serif}
+#intro{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:space-between;padding:12vh 5vw 9vh;text-align:center;pointer-events:none;transition:opacity 1s}
+#intro>*{pointer-events:auto}
+#intro h1{margin:0;font-size:clamp(26px,5vw,60px);letter-spacing:.14em;font-weight:700;animation:in 2s both}
+#intro p{margin:0 0 22px;color:var(--m);font-size:clamp(13px,1.4vw,17px);animation:in 2s .6s both}
+@keyframes in{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+.btn{background:transparent;color:var(--g);border:1px solid var(--g);padding:13px 26px;font:700 13px 'JetBrains Mono',Consolas,monospace;letter-spacing:.18em;cursor:pointer;transition:.25s;box-shadow:0 0 14px rgba(0,255,136,.25)}
+.btn:hover{background:var(--g);color:var(--bg);box-shadow:0 0 28px rgba(0,255,136,.6)}
+.btn.sm{padding:8px 12px;font-size:11px;box-shadow:none;background:rgba(16,26,32,.7)}
+.btn.ghost{border-color:var(--g2);color:var(--m);box-shadow:none}
+#nav{position:fixed;left:max(14px,2vw);top:50%;transform:translateY(-50%);display:flex;flex-direction:column;gap:14px;font:11px 'JetBrains Mono',monospace;color:#4b5a63;z-index:5}
+#nav div{display:flex;align-items:center;gap:8px;transition:.4s}
+#nav div::before{content:'';width:8px;height:1px;background:currentColor}
+#nav span{opacity:0;max-width:0;overflow:hidden;white-space:nowrap;transition:.5s}
+#nav .on{color:var(--g)}#nav .on::before{width:20px}#nav .on span{opacity:1;max-width:200px}
+#hud{position:fixed;left:50%;bottom:max(14px,env(safe-area-inset-bottom,0px));transform:translateX(-50%);display:none;gap:8px;align-items:center;flex-wrap:wrap;justify-content:center;width:94vw;z-index:6}
+#prog{display:none;width:90px;height:2px;background:#1b2a32}#prog i{display:block;height:100%;background:var(--g);box-shadow:0 0 8px var(--g);width:0;transition:.5s}
+#status{position:fixed;top:max(18px,env(safe-area-inset-top,0px));right:max(18px,3vw);font:11px 'JetBrains Mono',monospace;color:var(--g2);letter-spacing:.14em;text-align:right;z-index:5}
+.lab{position:fixed;transform:translate(-50%,0);font:10px 'JetBrains Mono',monospace;color:var(--g);letter-spacing:.1em;white-space:nowrap;opacity:0;transition:opacity .6s;pointer-events:none;text-shadow:0 0 8px rgba(0,255,136,.7);z-index:4}
+.lab b{display:block;color:var(--m);font-weight:400}
+.lab.on{opacity:1}
+#banner{position:fixed;left:0;right:0;top:11vh;text-align:center;padding:0 6vw;opacity:0;transition:opacity 1.5s;pointer-events:none;z-index:4}
+#banner.on{opacity:1}
+#banner h2{margin:0;font-size:clamp(20px,3.6vw,46px);letter-spacing:.12em;text-shadow:0 0 22px rgba(0,255,136,.45)}
+#banner p{margin:16px auto 0;max-width:640px;color:var(--m);font-size:clamp(13px,1.3vw,16px);line-height:1.6}
+#panel{position:fixed;right:max(24px,4vw);top:50%;width:min(390px,92vw);transform:translate(40px,-50%);opacity:0;pointer-events:none;transition:.7s cubic-bezier(.2,.8,.2,1);background:rgba(8,13,18,.78);border:1px solid var(--g);box-shadow:0 0 30px rgba(0,255,136,.22),inset 0 0 30px rgba(0,255,136,.05);padding:22px 22px 24px;backdrop-filter:blur(4px);z-index:5;
+background-image:linear-gradient(rgba(0,255,136,.06) 1px,transparent 1px),linear-gradient(90deg,rgba(0,255,136,.06) 1px,transparent 1px);background-size:22px 22px}
+#panel.on{opacity:1;transform:translate(0,-50%)}
+#panel::before,#panel::after{content:'';position:absolute;width:14px;height:14px;border:2px solid var(--g)}
+#panel::before{top:-4px;left:-4px;border-right:0;border-bottom:0}#panel::after{bottom:-4px;right:-4px;border-left:0;border-top:0}
+#pcode{font:10px 'JetBrains Mono',monospace;color:var(--g2);letter-spacing:.12em;display:flex;justify-content:space-between}
+#pname{margin:12px 0 14px;font-size:24px;letter-spacing:.06em;font-family:'JetBrains Mono',Consolas,monospace;color:var(--g);text-shadow:0 0 12px rgba(0,255,136,.6);min-height:30px}
+#pbody{opacity:0;transition:opacity 1s}#pbody.on{opacity:1}
+#pbody h3{margin:14px 0 4px;font:700 10px 'JetBrains Mono',monospace;letter-spacing:.2em;color:var(--g2)}
+#pbody p{margin:0;font-size:13px;line-height:1.55;color:#dfe6ea}
+#fade{position:fixed;inset:0;background:#000;opacity:0;pointer-events:none;transition:opacity 3s;z-index:8;display:flex;align-items:center;justify-content:center}
+#fade.on{opacity:1;pointer-events:auto}#fade .btn{opacity:0;transition:opacity 2s 3s}#fade.on .btn{opacity:1}
+#nogl{display:none;position:fixed;inset:0;align-items:center;justify-content:center;text-align:center;padding:30px;color:var(--m);z-index:9;background:var(--bg)}
+@media(max-width:800px){#panel{top:auto;bottom:62px;transform:translate(0,30px);max-height:42vh;overflow:auto;right:3vw;padding:16px}#panel.on{transform:none}#pname{font-size:18px;margin:8px 0}#nav{display:none}}
+</style></head><body>
+<canvas id="c"></canvas>
+<div id="nogl" class="mono">WEBGL UNAVAILABLE<br><br>This experience needs 3D rendering. Please open it in a modern desktop browser.</div>
+<div id="intro"><h1 class="hd">ENGINEERING THE FUTURE</h1>
+<div><p>Inside VOLTGUARD: an edge-AI early-warning and safety interlock for EV battery packs.</p>
+<button class="btn" id="go">[ INITIATE SEQUENCE ]</button> <button class="btn ghost" id="ex">EXPLORE</button></div></div>
+<div id="nav"></div><div id="status"></div><div id="banner"></div>
+<div id="panel"><div id="pcode"></div><div id="pname"></div><div id="pbody"></div></div>
+<div id="hud">
+<button class="btn sm" id="bp">❚❚ PAUSE</button><button class="btn sm" id="bm">EXPLORE</button>
+<button class="btn sm" id="bv" style="display:none">◄ PREV</button><div id="prog"><i></i></div><button class="btn sm" id="bn" style="display:none">NEXT ►</button>
+<button class="btn sm" id="bs" style="display:none">↻ RESCAN</button><button class="btn sm" id="bf" style="display:none">FULL ROBOT</button></div>
+<div id="fade"><button class="btn" id="rp">[ REPLAY ]</button></div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+(function(){
+const $=s=>document.querySelector(s),T=THREE;
+let R;try{R=new T.WebGLRenderer({canvas:$('#c'),antialias:true,alpha:true})}catch(e){}
+if(!R||!window.THREE){$('#nogl').style.display='flex';return}
+R.setPixelRatio(Math.min(devicePixelRatio,2));
+const scene=new T.Scene(),cam=new T.PerspectiveCamera(40,1,.1,100);cam.position.set(0,1.1,8.8);cam.lookAt(0,.2,0);
+let camZ=8.8;
+function rs(){R.setSize(innerWidth,innerHeight,false);cam.aspect=innerWidth/innerHeight;cam.updateProjectionMatrix()}addEventListener('resize',rs);rs();
+scene.add(new T.AmbientLight(0x88aa99,.55));
+const key=new T.DirectionalLight(0xffffff,.9);key.position.set(3,5,6);scene.add(key);
+const glow=new T.PointLight(0x00ff88,3,14);glow.position.set(0,.5,-3);scene.add(glow);
+const grid=new T.GridHelper(30,30,0x00a86b,0x00a86b);grid.position.y=-2.6;grid.material.transparent=true;grid.material.opacity=.12;scene.add(grid);
+const world=new T.Group();scene.add(world);
+const G=0x00ff88,mats=[];
+// ---------- components (PLACEHOLDER geometry: swap each for /assets/components/<id>.glb) ----------
+const Cold=[
+{id:'CHS',n:'CHASSIS / ENCLOSURE',s:'Chassis',t:'b',d:[3,.2,1.6],fin:[0,-.1,0],arr:[0,0,0],ap:[0,-1.5,0],sx:-1.4,col:0x3a4b55,fn:'Structural housing that holds and protects every electronic module.',wp:'Rigid panels form a closed frame. Cut-outs expose the display and route the power cable while keeping all modules fixed in place.',role:'The mechanical backbone: every other part mounts to it, and it keeps the sensors positioned for stable readings.'},
+{id:'PNL',n:'FRONT ACCESS PANEL',s:'Access panel',t:'b',d:[1.3,.9,.06],fin:[-.8,.55,.83],arr:[0,2.1,0],ap:[0,0,2],sx:-.8,col:0xcfd8dd,fn:'Removable cover that gives access to the internal electronics.',wp:'A sliding panel rides along the front of the chassis so the housing can be opened for wiring and maintenance without disassembly.',role:'Balances protection with serviceability of the whole system.'},
+{id:'OLD',n:'OLED DISPLAY',s:'OLED display',t:'b',d:[.55,.32,.05],fin:[.6,.6,.87],arr:[-3.2,1.2,0],ap:[0,0,2],sx:.6,col:0x06241a,em:1,fn:'Shows live readings: gas level, temperature, humidity and risk percentage.',wp:'Every OLED pixel emits its own light. The microcontroller sends pixel data over a serial bus (commonly I²C), so no backlight is needed.',role:'The human interface that turns raw sensor data into a readable status.'},
+{id:'MCU',n:'MICROCONTROLLER',s:'Microcontroller',t:'b',d:[.9,.1,.55],fin:[.3,.17,.1],arr:[3.2,1.2,0],ap:[0,1.6,0],sx:.3,col:0x0b6b4a,fn:'The brain: reads the sensors, computes the risk score and drives the display.',wp:'Firmware loops continuously: it samples each sensor, converts signals into units, combines them into a risk percentage and refreshes the screen.',role:'Connects every component and executes the control logic.'},
+{id:'GAS',n:'GAS SENSOR',s:'Gas sensor',t:'c',d:[.2,.2,.4],fin:[-.95,.3,-.35],arr:[-3.2,-1.3,0],ap:[0,1.6,0],sx:-.95,col:0x7a8a92,fn:'Detects gas concentration in the surrounding air.',wp:'Typical modules use a heated metal-oxide element whose electrical resistance changes with gas concentration, read as an analogue voltage.',role:'The primary hazard input to the risk calculation.'},
+{id:'THS',n:'TEMP & HUMIDITY SENSOR',s:'Temp / humidity',t:'b',d:[.35,.45,.22],fin:[1,.33,-.35],arr:[3.2,-1.3,0],ap:[0,1.6,0],sx:1,col:0x2f7f9f,fn:'Measures air temperature and relative humidity.',wp:'A capacitive humidity element and a thermistor are read by an on-board chip, which sends a digital value to the microcontroller.',role:'Adds environmental context that refines the risk estimate.'},
+{id:'PWR',n:'POWER SUPPLY',s:'Power input',t:'b',d:[.45,.16,.4],fin:[1.15,.18,.45],arr:[0,-2.2,0],ap:[1.8,0,0],sx:1.15,col:0x1d2a31,fn:'Supplies regulated power to the whole system.',wp:'A USB cable delivers 5 V to the microcontroller, which powers the sensors and display at their working voltage.',role:'Keeps the system running continuously.'}];
+const C=[
+{id:'CHS',n:'ISOLATION CHAMBER',s:'Isolation chamber',t:'b',d:[3,.2,1.6],fin:[0,-.1,0],arr:[0,0,0],ap:[0,-1.5,0],sx:-1.6,col:0x3a4b55,fn:'Sealed enclosure that houses the electronics and forms the isolation chamber around the battery under watch.',wp:'Rigid panels form a closed chamber. The servo-driven gate and the lid sensor define whether it is open, locked or tampered with.',role:'The physical boundary of the safety system: when HAZARD is declared, this is what gets isolated.'},
+{id:'PWR',n:'VSYS POWER INPUT',s:'VSYS power',t:'b',d:[.4,.16,.35],fin:[1.2,.08,-.05],arr:[-1.3,-2.3,0],ap:[1.8,0,0],sx:1.2,col:0x1d2a31,fn:'Supplies clean regulated 5 V to the whole system.',wp:'The 5 V input enters the RP2040 board through VSYS (pin 39); the on-board regulator provides the 3.3 V logic rail for the sensors, OLED and ESP-01.',role:'Stable power keeps sensor baselines clean and the watchdog logic reliable.'},
+{id:'MCU',n:'RP2040 DUAL-CORE MCU',s:'RP2040 MCU',t:'b',d:[.8,.1,.5],fin:[.2,.06,.35],arr:[3.3,0,0],ap:[0,1.6,0],sx:.2,col:0x0b6b4a,fn:'Runs the AI early-warning engine and the safety loop on two separate cores.',wp:'Core 0 runs a 1D-CNN over sliding sensor windows to classify NORMAL or CAUTION. Core 1 runs a strict 25 Hz deterministic loop with a 3 s hardware watchdog and a Core 0 heartbeat check.',role:'AI can only raise early warnings (AI_CAN_TRIGGER_HAZARD = false); only hard physics thresholds on Core 1 can escalate to HAZARD.'},
+{id:'ESP',n:'ESP-01 WI-FI TELEMETRY',s:'ESP-01 telemetry',t:'b',d:[.5,.08,.25],fin:[-.5,.04,.4],arr:[3.3,1.5,0],ap:[0,1.6,0],sx:-.5,col:0x1a2630,fn:'Streams live JSON telemetry over a local Wi-Fi access point.',wp:'Connected by UART (GP0/GP1), it hosts the VOLTGUARD-LIVE access point and serves data at 192.168.4.1, with no internet or cloud needed.',role:'Gives sub-second browser diagnostics while keeping the system fully offline.'},
+{id:'MQ2',n:'MQ-2 HYDROCARBON SENSOR',s:'MQ-2 gas',t:'c',d:[.2,.2,.4],fin:[-1,.2,-.4],arr:[-3.3,0,0],ap:[0,1.6,0],sx:-1,col:0x7a8a92,fn:'Detects flammable hydrocarbon gases vented by failing cells.',wp:'A heated metal-oxide element changes its resistance with gas concentration; the RP2040 reads this as an analogue voltage on GP26.',role:'Early off-gassing signal, compared against the 60 s boot baseline.'},
+{id:'MQ7',n:'MQ-7 CARBON MONOXIDE SENSOR',s:'MQ-7 CO',t:'c',d:[.2,.2,.4],fin:[-.5,.2,-.4],arr:[-3.3,-1.5,0],ap:[0,1.6,0],sx:-.5,col:0x8f8478,fn:'Detects carbon monoxide released during early cell venting.',wp:'Like the MQ-2, a heated sensing element changes resistance with CO concentration, read as an analogue voltage on GP27.',role:'A toxic-gas cue that confirms what the hydrocarbon sensor suggests.'},
+{id:'ACO',n:'ACOUSTIC VENT SENSOR',s:'Acoustic sensor',t:'b',d:[.3,.12,.3],fin:[.3,.06,-.45],arr:[1.2,2.3,0],ap:[0,1.6,0],sx:.3,col:0x3a5a7a,fn:'Listens for the sound of cell venting.',wp:'A microphone module outputs an analogue signal on GP28; the peak-to-peak amplitude over a window reveals sudden venting bursts.',role:'A fast, independent cue that complements the gas readings.'},
+{id:'THS',n:'TEMP & HUMIDITY SENSOR',s:'Temp / humidity',t:'b',d:[.3,.4,.2],fin:[.9,.2,-.45],arr:[3.3,-1.5,0],ap:[0,1.6,0],sx:.9,col:0x2f7f9f,fn:'Tracks temperature, humidity and the rate of temperature rise.',wp:'A capacitive humidity element and a thermistor feed an on-board chip that sends digital values; the firmware computes the thermal slope.',role:'Thermal slope catches heating early, and humidity data prevents ambient drift from causing false alarms.'},
+{id:'SRV',n:'SG90 ISOLATION LATCH',s:'SG90 latch',t:'b',d:[.55,.4,.25],fin:[1.15,.2,.55],arr:[-1.2,2.3,0],ap:[0,1.6,0],sx:1.15,col:0x35607a,fn:'Physically locks the chamber isolation gate on HAZARD.',wp:'The pulse width of a PWM signal sets the servo arm angle, moving the latch between open and locked positions.',role:'Turns a digital safety decision into a physical action.'},
+{id:'IRS',n:'IR LID TAMPER SENSOR',s:'IR tamper sensor',t:'b',d:[.2,.2,.2],fin:[-1.2,.1,.5],arr:[1.2,-2.3,0],ap:[0,1.6,0],sx:-1.2,col:0x4a5560,fn:'Detects whether the chamber lid has been opened.',wp:'An infrared emitter and receiver pair: lid presence changes the reflected light, read as a digital input on GP14.',role:'If the lid opens during an alert, the system triggers a Tamper Lockout.'},
+{id:'OLD',n:'OLED STATUS DISPLAY',s:'OLED display',t:'b',d:[.55,.32,.05],fin:[-.1,.2,.78],arr:[-3.3,1.5,0],ap:[0,0,2],sx:-.1,col:0x06241a,em:1,fn:'Shows live state on the device: gas, temperature, humidity and risk percentage.',wp:'Driven over I²C on GP4/GP5; each pixel emits its own light. A button on GP16 gives 1x Test Mode and 3x Reset.',role:'The local, offline interface for anyone standing next to the unit.'}];
+const V3=a=>new T.Vector3(...a);
+const M=(c,o)=>new T.MeshStandardMaterial(Object.assign({color:c,metalness:.2,roughness:.55},o||{}));
+const SIL=()=>M(0xc4cbd0,{metalness:.6,roughness:.35}),GLD=()=>M(0xd9b44a,{metalness:.6,roughness:.35}),BLK=()=>M(0x14171a,{roughness:.6}),PCB=()=>M(0x1b4b9a);
+const bx=(w,h,d,x,y,z,mt,g)=>{const m=new T.Mesh(new T.BoxGeometry(w,h,d),mt);m.position.set(x,y,z);g.add(m);return m};
+const cy=(r,h,x,y,z,mt,g,rz)=>{const m=new T.Mesh(new T.CylinderGeometry(r,r,h,18),mt);m.position.set(x,y,z);m.rotation.z=rz||0;g.add(m);return m};
+function oledTex(){const c=document.createElement('canvas');c.width=256;c.height=128;const x=c.getContext('2d');x.fillStyle='#02060a';x.fillRect(0,0,256,128);x.fillStyle=x.strokeStyle='#7dfcff';x.font='bold 22px monospace';['GAS : OK','TEMP: 31.9 C','HUM : 56 %','RISK: 25%'].forEach((t,i)=>x.fillText(t,10,26+i*28));x.strokeRect(150,92,96,18);x.fillRect(152,94,28,14);return new T.CanvasTexture(c)}
+function mq(cap){const g=new T.Group();bx(.46,.02,.3,0,.01,0,PCB(),g);cy(.095,.1,-.08,.07,0,M(cap,{metalness:.7,roughness:.35}),g);cy(.075,.012,-.08,.126,0,M(0x262626),g);bx(.07,.05,.06,.14,.045,.07,M(0x2f6fd0),g);bx(.04,.03,.12,.2,.035,-.07,BLK(),g);for(let k=0;k<4;k++)bx(.012,.06,.012,.2,.06,-.115+k*.03,GLD(),g);return g}
+function build(id){const g=new T.Group();
+if(id=='CHS'){bx(3,.17,1.58,0,.085,0,M(0xd8cdb4),g);bx(3,.03,1.6,0,.185,0,M(0xf2f4f6),g)}
+else if(id=='MQ2')return mq(0xb9c0c5);
+else if(id=='MQ7')return mq(0xa6acb0);
+else if(id=='MCU'){bx(.9,.02,.36,0,.01,0,M(0x0b7a3e),g);bx(.1,.04,.085,-.43,.04,0,SIL(),g);bx(.1,.014,.1,.1,.027,0,BLK(),g);bx(.05,.012,.06,.26,.026,-.02,BLK(),g);bx(.05,.02,.045,-.27,.03,.1,M(0xeeeeee),g);for(let i=0;i<20;i++){bx(.018,.024,.03,-.4+i*.042,.012,.165,GLD(),g);bx(.018,.024,.03,-.4+i*.042,.012,-.165,GLD(),g)}}
+else if(id=='ESP'){bx(.44,.015,.26,0,.0075,0,M(0x1a1d22),g);bx(.18,.035,.16,-.05,.0325,0,SIL(),g);bx(.07,.02,.06,.1,.025,.06,BLK(),g);for(let i=0;i<5;i++)bx(.01,.004,.1,.12+i*.02,.017,0,GLD(),g);bx(.06,.05,.2,-.19,.04,0,BLK(),g);for(let k=0;k<4;k++)for(const r of[-.205,-.175])bx(.012,.07,.012,r,.06,-.075+k*.05,GLD(),g)}
+else if(id=='ACO'){bx(.36,.02,.26,0,.01,0,M(0x17376b),g);cy(.065,.07,-.07,.055,0,SIL(),g);cy(.045,.01,-.07,.092,0,M(0x050505),g);bx(.05,.05,.05,.1,.045,.05,M(0x2f6fd0),g);bx(.07,.03,.03,.1,.035,-.09,BLK(),g);for(let k=0;k<3;k++)bx(.012,.06,.012,.075+k*.025,.06,-.09,GLD(),g)}
+else if(id=='THS'){bx(.3,.02,.22,0,.01,0,PCB(),g);bx(.27,.24,.1,0,.14,0,M(0x2aa3d8),g);for(let i=0;i<6;i++)bx(.012,.2,.004,-.1+i*.04,.14,.052,M(0x1f7aa5),g);bx(.09,.03,.03,0,.035,.09,BLK(),g);for(let k=0;k<3;k++)bx(.012,.05,.012,-.03+k*.03,.06,.09,GLD(),g)}
+else if(id=='SRV'){const bl=M(0x2f63c9);bx(.4,.3,.2,0,.15,0,bl,g);bx(.54,.02,.2,0,.2,0,bl,g);cy(.07,.05,.1,.325,0,M(0xdddddd),g);bx(.32,.014,.06,.1,.355,0,M(0xf0f0f0),g);[[-.04,0x6b3f1d],[0,0xc42121],[.04,0xe38a1f]].forEach(w=>{const m=cy(.012,.14,-.27,.1,w[0],M(w[1]),g,Math.PI/2)})}
+else if(id=='IRS'){bx(.3,.02,.2,0,.01,0,PCB(),g);cy(.03,.07,-.07,.055,.04,M(0xe6f1ff),g);cy(.03,.07,.07,.055,.04,M(0x1a0e10),g);bx(.06,.05,.06,.1,.045,-.04,M(0x2f6fd0),g);bx(.09,.03,.03,-.05,.035,-.08,BLK(),g);for(let k=0;k<3;k++)bx(.012,.05,.012,-.08+k*.03,.06,-.08,GLD(),g)}
+else if(id=='PWR'){bx(.16,.04,.07,-.37,.022,0,SIL(),g);bx(.16,.07,.1,-.22,.035,0,M(0x1b1e22),g);cy(.024,.6,.18,.024,0,BLK(),g,Math.PI/2)}
+else if(id=='OLD'){bx(.48,.48,.02,0,.28,0,M(0x16223a),g);bx(.38,.2,.006,0,.34,.013,M(0x050607),g);const sc=new T.Mesh(new T.PlaneGeometry(.36,.18),new T.MeshBasicMaterial({map:oledTex()}));sc.position.set(0,.34,.0175);g.add(sc);bx(.12,.04,.03,0,.02,0,BLK(),g);for(let k=0;k<4;k++)bx(.012,.05,.012,-.045+k*.03,.045,0,GLD(),g)}
+return g}
+C.forEach((c,i)=>{
+ const g0=build(c.id),bb=new T.Box3().setFromObject(g0),sz=bb.getSize(new T.Vector3());g0.position.sub(bb.getCenter(new T.Vector3()));const m=new T.Group();m.add(g0);c.mats=[];m.traverse(o=>{if(o.isMesh){o.material.transparent=true;c.mats.push(o.material)}});if(c.id!='CHS')c.fin[1]=sz.y/2;
+ 
+ 
+ const e=new T.LineSegments(new T.EdgesGeometry(new T.BoxGeometry(sz.x,sz.y,sz.z)),new T.LineBasicMaterial({color:G}));e.visible=false;m.add(e);
+ c.m=m;c.e=e;c.base=0;c.spin=V3([Math.sin(i*5.1)*2,Math.cos(i*3.3)*2,Math.sin(i*1.7)*1.5]);
+ const a=i/C.length*Math.PI*2+.5,r=3.2+((i*37)%10)/10*1.4;c.sc=new T.Vector3(Math.cos(a)*r,Math.sin(a)*r*.55,(i%3-1)*1.6);
+ c.fv=V3(c.fin);c.av=V3(c.arr);c.apv=V3(c.fin).add(V3(c.ap));
+ c.lab=document.createElement('div');c.lab.className='lab';c.lab.innerHTML=`CMP_${String(i+1).padStart(2,'0')}<b>${c.s}</b>`;document.body.appendChild(c.lab);
+ world.add(m)});
+// ---------- kit box ----------
+const boxG=new T.Group();world.add(boxG);
+const shell=[[3.2,.08,1.6,0,-.7,0],[3.2,.08,1.6,0,.7,0],[3.2,1.4,.06,0,0,.8],[3.2,1.4,.06,0,0,-.8],[.06,1.4,1.6,-1.6,0,0],[.06,1.4,1.6,1.6,0,0]].map(a=>{
+ const g=new T.BoxGeometry(a[0],a[1],a[2]),m=new T.Mesh(g,new T.MeshStandardMaterial({color:0xd5dde2,roughness:.6,metalness:.1,transparent:true}));
+ m.add(new T.LineSegments(new T.EdgesGeometry(g),new T.LineBasicMaterial({color:G,transparent:true,opacity:.7})));
+ m.position.set(a[3],a[4],a[5]);m.userData.p=m.position.clone();m.userData.dir=m.position.clone().normalize();boxG.add(m);return m});
+const lcd=new T.Mesh(new T.BoxGeometry(.5,.28,.02),new T.MeshBasicMaterial({color:G}));lcd.position.set(.5,.1,.84);boxG.add(lcd);
+const shd=(()=>{const c=document.createElement('canvas');c.width=c.height=128;const x=c.getContext('2d'),g=x.createRadialGradient(64,64,4,64,64,64);g.addColorStop(0,'rgba(0,0,0,.85)');g.addColorStop(1,'rgba(0,0,0,0)');x.fillStyle=g;x.fillRect(0,0,128,128);
+ const m=new T.Mesh(new T.PlaneGeometry(5.4,3.4),new T.MeshBasicMaterial({map:new T.CanvasTexture(c),transparent:true,depthWrite:false}));m.rotation.x=-Math.PI/2;m.position.y=-1.3;scene.add(m);return m})();
+boxG.rotation.x=.22;
+// ---------- scanner ----------
+const cube=new T.Group();cube.position.set(0,.35,0);cube.visible=false;world.add(cube);
+{const g=new T.BoxGeometry(4,2,2.6);cube.add(new T.LineSegments(new T.EdgesGeometry(g),new T.LineBasicMaterial({color:G})));
+ cube.add(new T.Mesh(g,new T.MeshBasicMaterial({color:G,transparent:true,opacity:.04,side:T.DoubleSide,depthWrite:false})));
+ for(const x of[-1,1])for(const y of[-1,1])for(const z of[-1,1]){const k=new T.Mesh(new T.BoxGeometry(.16,.16,.16),new T.MeshBasicMaterial({color:G}));k.position.set(x*2,y,z*1.3);k.userData.c=1;cube.add(k)}}
+const plane=new T.Mesh(new T.PlaneGeometry(2.6,2),new T.MeshBasicMaterial({color:G,transparent:true,opacity:.35,side:T.DoubleSide,blending:T.AdditiveBlending,depthWrite:false}));plane.rotation.y=Math.PI/2;plane.position.y=.35;plane.visible=false;world.add(plane);
+// ---------- particles ----------
+const N=500,P=new Float32Array(N*3),Vd=new Float32Array(N*3),B=new Float32Array(N*3);
+for(let i=0;i<N;i++){P[i*3]=(Math.random()-.5)*16;P[i*3+1]=(Math.random()-.5)*9;P[i*3+2]=(Math.random()-.5)*8;Vd[i*3+1]=.04+Math.random()*.08}
+const pg=new T.BufferGeometry();pg.setAttribute('position',new T.BufferAttribute(P,3));
+scene.add(new T.Points(pg,new T.PointsMaterial({color:G,size:.045,transparent:true,opacity:.6,depthWrite:false,blending:T.AdditiveBlending})));
+function burst(){for(let i=0;i<260;i++){const v=new T.Vector3(Math.random()-.5,Math.random()-.5,Math.random()-.5).normalize().multiplyScalar(3+Math.random()*7);B.set([v.x,v.y,v.z],i*3);P.set([(Math.random()-.5)*.6,(Math.random()-.5)*.6,(Math.random()-.5)*.6],i*3)}}
+function ring(){const m=new T.Mesh(new T.RingGeometry(.9,.95,64),new T.MeshBasicMaterial({color:G,transparent:true,blending:T.AdditiveBlending,side:T.DoubleSide,depthWrite:false}));m.position.y=.2;scene.add(m);
+ tw(1.3,e=>{m.scale.setScalar(1+e*4);m.material.opacity=.8*(1-e)},E.o).then(()=>scene.remove(m))}
+// ---------- sequencer ----------
+const E={io:e=>e<.5?4*e*e*e:1-Math.pow(-2*e+2,3)/2,o:e=>1-Math.pow(1-e,3),l:e=>e};
+let paused=false,tasks=[];
+const tw=(d,f,ease=E.io)=>new Promise(res=>tasks.push({d,f,ease,t:0,res}));
+const sleep=d=>tw(d,()=>{},E.l);
+function step(dt){for(const k of tasks.slice()){k.t+=dt;const p=Math.min(k.t/k.d,1);k.f(k.ease(p),p);if(p>=1){tasks.splice(tasks.indexOf(k),1);k.res()}}}
+// ---------- state / UI ----------
+let state='intro',auto=true,idx=-1,tok=0,spinK=1,autoRot=false,tx=0,ty=0,lines=null;
+const SEC=['INTRODUCTION','DISASSEMBLY','COMPONENT ARRANGEMENT','ROBOT ASSEMBLY','X-RAY ANALYSIS','COMPONENT BREAKDOWN','FINAL REVEAL'];
+$('#nav').innerHTML=SEC.map((s,i)=>`<div><b>0${i+1}</b><span>${s}</span></div>`).join('');
+function sec(n){[...$('#nav').children].forEach((d,i)=>d.classList.toggle('on',i==n-1));$('#status').textContent=`SECTION 0${n} // ${SEC[n-1]}`}
+const hud=on=>$('#hud').style.display=on?'flex':'none';
+const banner=(h,p)=>{const b=$('#banner');if(!h){b.classList.remove('on');return}b.innerHTML=`<h2 class="hd">${h}</h2>${p?`<p>${p}</p>`:''}`;b.classList.add('on')};
+const stat=t=>$('#status').textContent=t;
+function hl(i,on){const c=C[i];c.e.visible=on;c.mats.forEach(x=>{if(x.emissive){x.emissive.set(G);x.emissiveIntensity=on?.3:0}})}
+function dim(except){C.forEach((c,i)=>c.mats.forEach(x=>x.opacity=except==null||i==except?1:.28))}
+function labels(on){C.forEach(c=>c.lab.classList.toggle('on',on))}
+function clearPanel(){$('#panel').classList.remove('on');$('#pbody').classList.remove('on');C.forEach((c,i)=>hl(i,false));dim(null);tx=ty=0;$('#prog').style.display=$('#bv').style.display=$('#bn').style.display='none'}
+// ---------- panel / decode ----------
+const GL='01ABCDEF#$%<>/\\X7K9MTRX';const rg=()=>GL[Math.random()*GL.length|0];
+let dtok=0;
+function panelShow(i){
+ const c=C[i],my=++dtok;C.forEach((k,j)=>hl(j,j==i));dim(i);
+ const wide=innerWidth>800;tx=wide?-1.7:0;ty=wide?0:1.3;
+ $('#prog').style.display='block';$('#bv').style.display=$('#bn').style.display='inline-block';$('#prog i').style.width=((i+1)/C.length*100)+'%';
+ $('#pbody').classList.remove('on');$('#panel').classList.add('on');
+ $('#pbody').innerHTML=`<h3>FUNCTION</h3><p>${c.fn}</p><h3>WORKING PRINCIPLE</h3><p>${c.wp}</p><h3>ROLE IN THE SYSTEM</h3><p>${c.role}</p>`;
+ const code=`CMP_${String(i+1).padStart(2,'0')} // ${c.id} // VERIFIED`;
+ tw(1.5,(e,p)=>{if(my!=dtok)return;
+  $('#pcode').innerHTML=`<span>${p<.55?'X7K9 // 010101 // MTRX_'+String(i+1).padStart(2,'0'):code}</span><span>${String(i+1).padStart(2,'0')}/${String(C.length).padStart(2,'0')}</span>`;
+  if(p<.55)$('#pcode').firstChild.textContent=[...code].map(ch=>ch==' '||ch=='/'?ch:rg()).join('');
+  $('#pname').textContent=[...c.n].map((ch,k)=>ch==' '||ch=='/'||ch=='&'?ch:(k<e*c.n.length*1.05?ch:rg())).join('');
+  if(p>.75)$('#pbody').classList.add('on')},E.l);
+}
+function go(i){
+ if(i<0)return;if(i>=C.length){final();return}
+ idx=i;tok++;const my=tok;sec(6);labels(false);C.forEach(c=>c.lab.classList.remove('on'));panelShow(i);
+ if(auto)sleep(7.5).then(()=>{if(my==tok&&auto)go(i+1)});
+}
+// ---------- main sequence ----------
+function hideIntro(){$('#intro').style.opacity=0;$('#intro').style.pointerEvents='none'}
+function reset(){
+ tasks.length=0;tok++;dtok++;auto=true;state='intro';autoRot=false;spinK=1;idx=-1;
+ clearPanel();banner();labels(false);hud(false);cube.visible=false;plane.visible=false;if(lines){world.remove(lines);lines=null}
+ $('#fade').classList.remove('on');$('#intro').style.opacity=1;$('#intro').style.pointerEvents='';sec(1);
+ world.rotation.set(0,0,0);boxG.visible=true;boxG.position.set(0,0,0);boxG.rotation.set(.22,0,0);shd.visible=true;shd.material.opacity=1;glow.intensity=3;
+ shell.forEach(m=>{m.position.copy(m.userData.p);m.rotation.set(0,0,0);m.material.opacity=1;m.children[0].material.opacity=.7});
+ lcd.visible=true;C.forEach(c=>{c.m.position.copy(c.fv).multiplyScalar(.5);c.m.rotation.set(0,0,0);c.m.scale.setScalar(.5)});
+ ['#bs','#bf'].forEach(s=>$(s).style.display='none');$('#bm').textContent='EXPLORE';$('#bp').textContent='❚❚ PAUSE';paused=false;
+}
+async function seq(){
+ hideIntro();hud(true);sec(2);state='shake';
+ const v=tw(1.8,(e,p)=>{const a=.05*(.3+p);boxG.position.set((Math.random()-.5)*a,(Math.random()-.5)*a,(Math.random()-.5)*a);glow.intensity=3+p*7},E.l);
+ sleep(.1).then(ring);sleep(.7).then(ring);sleep(1.3).then(ring);await v;
+ boxG.position.set(0,0,0);state='float';burst();tw(1.5,e=>glow.intensity=14-e*10,E.o);
+ lcd.visible=false;shd.visible=false;
+ const bs=boxG.rotation.clone();
+ const A=shell.map((m,i)=>tw(2,e=>{m.position.copy(m.userData.p).addScaledVector(m.userData.dir,e*7);m.rotation.set(e*2*(i%2?1:-1),e*3,e*1.5);m.material.opacity=Math.max(0,1-e*1.2);m.children[0].material.opacity=m.material.opacity*.7},E.o));
+ const Bc=C.map(c=>tw(2.2,e=>{c.m.position.lerpVectors(c.fv.clone().multiplyScalar(.5),c.sc,e);c.m.scale.setScalar(.5+.5*e)},E.o));
+ await Promise.all([...A,...Bc]);boxG.visible=false;await sleep(1.2);
+ // arrange
+ sec(3);await tw(.9,(e)=>spinK=1-e,E.l);state='still';
+ C.forEach(c=>{['x','y','z'].forEach(k=>{c.m.rotation[k]=((c.m.rotation[k]+Math.PI)%(2*Math.PI)+2*Math.PI)%(2*Math.PI)-Math.PI});c.r0=c.m.rotation.clone();c.p0=c.m.position.clone()});
+ await tw(2.4,e=>C.forEach(c=>{c.m.position.lerpVectors(c.p0,c.av,e);c.m.rotation.set(c.r0.x*(1-e),c.r0.y*(1-e),c.r0.z*(1-e))}));
+ const lp=[];C.forEach((c,i)=>{if(i)lp.push(0,0,0,...c.arr)});const lg=new T.BufferGeometry();lg.setAttribute('position',new T.Float32BufferAttribute(lp,3));
+ lines=new T.LineSegments(lg,new T.LineBasicMaterial({color:G,transparent:true,opacity:0}));world.add(lines);labels(true);
+ await tw(1.2,e=>lines.material.opacity=.55*e);await sleep(2);
+ // assemble
+ sec(4);labels(false);world.remove(lines);lines=null;
+ for(const i of C.map((_,k)=>k)){const c=C[i];stat(`SECTION 04 // ATTACHING ${c.n}`);
+  const p=c.m.position.clone();await tw(.55,e=>c.m.position.lerpVectors(p,c.apv,e));await tw(.4,e=>c.m.position.lerpVectors(c.apv,c.fv,e),E.o);ring()}
+ banner('ONE SYSTEM. MULTIPLE COMPONENTS.');
+ await tw(3.6,e=>world.rotation.y=e*Math.PI*2);world.rotation.y=0;await sleep(1.2);banner();
+ await scan();go(0);
+}
+async function scan(){
+ sec(5);cube.visible=true;plane.visible=true;cube.scale.set(1,.01,1);
+ await tw(1.1,e=>cube.scale.y=Math.max(.01,e));
+ const done=C.map(()=>0);
+ await tw(5.5,e=>{const x=-2.2+e*4.4;plane.position.x=x;C.forEach((c,i)=>{if(!done[i]&&x>=c.sx){done[i]=1;hl(i,true);c.lab.classList.add('on')}})},E.l);
+ plane.visible=false;await sleep(.8);
+}
+async function rescan(){clearPanel();tok++;dtok++;auto=false;cube.visible=false;labels(false);await scan();labels(false);C.forEach((c,i)=>hl(i,false));$('#status').textContent='EXPLORE MODE'}
+async function final(){
+ tok++;dtok++;clearPanel();labels(false);sec(7);autoRot=true;
+ tw(1.2,e=>cube.scale.y=Math.max(.01,1-e)).then(()=>cube.visible=false);
+ tw(8,e=>glow.intensity=3+e*9,E.l);
+ banner('ONE SYSTEM. MULTIPLE COMPONENTS. INFINITE POSSIBILITIES.','Engineering is not simply about building individual components. It is about bringing them together to create something greater.');
+ if(auto){await sleep(10);$('#fade').classList.add('on')}
+}
+function assembled(){
+ boxG.visible=false;shd.visible=false;C.forEach(c=>{c.m.position.copy(c.fv);c.m.rotation.set(0,0,0);c.m.scale.setScalar(1)});
+ if(lines){world.remove(lines);lines=null}labels(false);banner();cube.visible=false;plane.visible=false;state='still';
+}
+function explore(){tasks.length=0;tok++;dtok++;auto=false;assembled();clearPanel();hideIntro();hud(true);sec(6);autoRot=false;world.rotation.set(0,0,0);glow.intensity=5;
+ $('#fade').classList.remove('on');$('#status').textContent='EXPLORE MODE // DRAG TO ROTATE · SCROLL TO ZOOM · CLICK A PART';
+ $('#bm').textContent='↺ AUTO PLAY';$('#bs').style.display=$('#bf').style.display='inline-block'}
+// ---------- controls ----------
+$('#go').onclick=seq;$('#ex').onclick=explore;$('#rp').onclick=()=>{reset()};
+$('#bp').onclick=()=>{paused=!paused;$('#bp').textContent=paused?'▶ RESUME':'❚❚ PAUSE'};
+$('#bm').onclick=()=>{if(auto)explore();else reset()};
+$('#bn').onclick=()=>{if(idx>=0)go(idx+1)};$('#bv').onclick=()=>go(idx-1);
+$('#bs').onclick=rescan;$('#bf').onclick=()=>{clearPanel();dtok++;tok++;idx=-1;$('#status').textContent='EXPLORE MODE'};
+let drag=null,mv=0;const cv=$('#c');
+cv.addEventListener('pointerdown',e=>{drag=[e.clientX,e.clientY];mv=0});
+addEventListener('pointermove',e=>{if(!drag||auto&&state!='still')return;const dx=e.clientX-drag[0],dy=e.clientY-drag[1];mv+=Math.abs(dx)+Math.abs(dy);drag=[e.clientX,e.clientY];if(!auto||idx>=0){world.rotation.y+=dx*.008;world.rotation.x=Math.max(-.8,Math.min(.8,world.rotation.x+dy*.005))}});
+addEventListener('pointerup',e=>{if(drag&&mv<6&&!(auto&&idx<0)){const rc=new T.Raycaster(),m=new T.Vector2(e.clientX/innerWidth*2-1,-(e.clientY/innerHeight)*2+1);rc.setFromCamera(m,cam);
+ const h=rc.intersectObjects(C.map(c=>c.m),true).find(x=>x.object.isMesh);if(h){let o=h.object;while(o&&!C.some(c=>c.m==o))o=o.parent;if(o)go(C.findIndex(c=>c.m==o))}}drag=null});
+cv.addEventListener('wheel',e=>{e.preventDefault();camZ=Math.max(4.5,Math.min(14,camZ+e.deltaY*.005))},{passive:false});
+// ---------- loop ----------
+let last=performance.now(),time=0;const v=new T.Vector3();
+function loop(now){
+ requestAnimationFrame(loop);const raw=Math.min((now-last)/1000,.05);last=now;const dt=paused?0:raw;time+=dt;
+ step(dt);
+ if(state=='intro'){boxG.rotation.y+=dt*.4;boxG.position.y=Math.sin(time*1.2)*.08;glow.intensity=3+Math.sin(time*1.5)*.5}
+ if(state=='float')C.forEach(c=>{c.m.rotation.x+=c.spin.x*dt*spinK;c.m.rotation.y+=c.spin.y*dt*spinK;c.m.rotation.z+=c.spin.z*dt*spinK});
+ if(autoRot)world.rotation.y+=dt*.35;
+ world.position.x+=(tx-world.position.x)*.06;world.position.y+=(ty-world.position.y)*.06;
+ cam.position.z+=(camZ-cam.position.z)*.08;
+ cube.children.forEach(k=>{if(k.userData.c)k.scale.setScalar(1+.35*Math.sin(time*4))});
+ plane.material.opacity=.3+.1*Math.sin(time*20);
+ for(let i=0;i<N;i++){for(let a=0;a<3;a++){const j=i*3+a;P[j]+=(Vd[j]+B[j])*dt;B[j]*=Math.pow(.2,dt)}if(P[i*3+1]>5)P[i*3+1]=-5}
+ pg.attributes.position.needsUpdate=true;
+ C.forEach(c=>{if(c.lab.classList.contains('on')){c.m.getWorldPosition(v);v.project(cam);c.lab.style.left=(v.x*.5+.5)*innerWidth+'px';c.lab.style.top=(-v.y*.5+.5)*innerHeight+34+'px'}});
+ R.render(scene,cam);
+}
+reset();requestAnimationFrame(loop);
+})();
+</script></body></html>
